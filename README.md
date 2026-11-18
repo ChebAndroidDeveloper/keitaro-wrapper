@@ -46,7 +46,4 @@ python3 -m venv .venv
 
 ## Тесты
 
-```sh
-python -m pip install pytest
-python -m pytest -q
-```
+Для тестов используй тот же Python из `.venv`: установи `pytest` через `-m pip install pytest` и запусти `-m pytest -q`.
