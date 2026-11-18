@@ -66,7 +66,8 @@ class KeitaroAPI:
 
     def request(self, method, path, payload=None):
         try:
-            response = self.client.request(method, path, json=payload)
+            params = {"type": "campaigns"} if method == "GET" and path == "/groups" else None
+            response = self.client.request(method, path, json=payload, params=params)
             response.raise_for_status()
             return response.json()
         except httpx.HTTPStatusError as error:

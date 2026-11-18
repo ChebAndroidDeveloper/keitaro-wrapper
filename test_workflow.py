@@ -123,3 +123,25 @@ def test_remove_and_restore_the_last_offer(client):
     action(client, sid, "draft", "restore", 101)
     action(client, sid, "publish")
     assert offers(client, cid)[101]["share"] == 100
+
+
+def test_live_client_supplies_required_group_type(monkeypatch):
+    import httpx
+    from tracker import KeitaroAPI
+
+    monkeypatch.setenv("KEITARO_URL", "https://tracker.example")
+    monkeypatch.setenv("KEITARO_API_KEY", "test-key")
+    api = KeitaroAPI()
+    api.client.close()
+
+    def respond(request):
+        assert request.method == "GET"
+        assert request.url.path == "/admin_api/v1/groups"
+        assert request.url.params["type"] == "campaigns"
+        assert request.headers["Api-Key"] == "test-key"
+        return httpx.Response(200, json=[{"id": 1, "name": "Тест", "type": "campaigns"}])
+
+    with httpx.Client(base_url="https://tracker.example/admin_api/v1",
+                      headers={"Api-Key": "test-key"}, transport=httpx.MockTransport(respond)) as client:
+        api.client = client
+        assert api.request("GET", "/groups")[0]["id"] == 1
