@@ -13,12 +13,18 @@ async function request(path, method = "GET", body) {
       body: JSON.stringify(body)
     })
   });
-  const data = await response.json();
+  const text = await response.text();
+  let data = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = {};
+  }
   if (!response.ok) {
     const message = Array.isArray(data.detail)
       ? data.detail.map(item => item.loc.slice(1).join(".") + ": " + item.msg).join(" · ")
       : data.detail;
-    throw new Error(message || "Ошибка запроса");
+    throw new Error(message || `Ошибка запроса (HTTP ${response.status})`);
   }
   return data;
 }

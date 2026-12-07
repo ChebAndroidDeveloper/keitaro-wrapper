@@ -31,7 +31,7 @@ lock = Lock()
 @app.middleware("http")
 async def reject_cross_origin_writes(request: Request, call_next):
     origin = request.headers.get("origin")
-    if request.method == "POST" and origin and urlsplit(origin).netloc != request.headers["host"]:
+    if request.method == "POST" and origin and urlsplit(origin).netloc != request.headers.get("host"):
         return JSONResponse(status_code=403, content={"detail": "Недопустимый источник запроса"})
     return await call_next(request)
 
